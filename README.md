@@ -12,7 +12,7 @@
 > **Instructor:** Dr. Jeremy Blackburn  
 > **Date:** May 2025
 
-**Hashassin** is a two-person course project: a Rust tool that generates, hashes, and cracks passwords using rainbow tables. This part of the project extends the earlier course projects with a client-server design, where a central server cracks passwords for multiple connected clients.
+**Hashassin** is a two-person course project that I led and wrote most of the code for: a Rust tool that generates, hashes, and cracks passwords using rainbow tables. This part of the project extends the earlier course projects with a client-server design, where a central server cracks passwords for multiple connected clients.
 
 ## Source Code Availability
 
@@ -134,7 +134,7 @@ hashassin client crack --server 127.0.0.1:2025 --in-file hashes.bin --out-file c
 
 ## What the Server Can Do
 
-The server component features:
+The server component I implemented features:
 
 - **State Management:** Stores rainbow tables uploaded by clients.
 - **Concurrency:** Handles multiple client requests simultaneously using async I/O.
@@ -152,7 +152,7 @@ The server component features:
 
 ## Client Capabilities
 
-The client CLI allows users to:
+The client CLI I developed allows users to:
 
 - Upload rainbow tables to a remote server.
 - Send password hash batches to the server for cracking.
@@ -202,17 +202,17 @@ The system supports distinct binary message types for:
 
 ## Engineering Challenges & Solutions
 
-During development, we worked through several low-level challenges:
+During the development of this system, I solved several low-level systems challenges:
 
 1. **Dead Code Elimination**: 
 
 - **Issue:** The `StoredRainbowTable` struct contained unused fields. 
-- **Solution:** Rust's compiler warnings (`dead_code` lint) were used to identify and remove the unused fields, ensuring a leaner memory footprint for the server.
+- **Solution:** I utilized Rust's compiler warnings (`dead_code` lint) to identify and remove redundant memory allocations, ensuring a leaner memory footprint for the server.
 
 2. **Protocol Robustness**: 
 
 - **Issue:** The client initially failed when processing truncated TCP packets. 
-- **Solution:** A buffered reading strategy was added to the client's ``decode`` method to handle fragmented streams, significantly improving network stability.
+- **Solution:** I implemented a buffered reading strategy in the client's ``decode`` method to handle fragmented streams, significantly improving network stability.
 
 3. **State Persistence**: 
 
@@ -257,7 +257,7 @@ Check [PERFORMANCE.md](./PERFORMANCE.md) for detailed benchmarks.
 
 ### **Tokio (Async Runtime)**
 **Role:** Network I/O Orchestration
-**Implementation:** The server uses Tokio’s event loop to manage thousands of concurrent TCP connections non-blocking. This ensures the server remains responsive to heartbeats and new connections even while heavy computation occurs on other threads.
+**Implementation:** I utilized Tokio’s event loop to handle concurrent TCP connections without blocking, so the server stays responsive to new connections while heavy computation runs on other threads.
 
 ### **Serde (Serialization)**
 **Role:** Configuration & Metadata
@@ -272,7 +272,7 @@ Check [PERFORMANCE.md](./PERFORMANCE.md) for detailed benchmarks.
 **Implementation:** Implemented structured, level-based logging (Tracing) to trace server and client events and a type-safe CLI interface (Clap) for robust argument parsing.
 
 ### Library Summary
-Here is the breakdown of the libraries used and their official sources:
+Here is the breakdown of the libraries I used and their official sources:
 
 | Library | Purpose | Source |
 | :--- | :--- | :--- |

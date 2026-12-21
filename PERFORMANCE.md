@@ -8,7 +8,7 @@
 
 ---
 
-This document details the performance characteristics of the Hashassin password cracking system, focusing on the distributed server component I architected.
+This document details the performance characteristics of the Hashassin password cracking system, focusing on the server component I implemented.
 
 ## Real-World Benchmarks
 
@@ -70,4 +70,4 @@ Based on my data, I recommend the following production configurations:
 
 ## Conclusion
 
-My testing confirms that the Hashassin architecture effectively balances concurrency (via Tokio) and raw compute (via Rayon). The performance trade-offs align with cryptographic theory, validating the system's design for distributed password recovery.
+My testing confirms that the Hashassin architecture effectively balances concurrency (via Tokio) and raw compute (via worker threads). The performance trade-offs align with cryptographic theory, validating the system's design for client-server password recovery.
