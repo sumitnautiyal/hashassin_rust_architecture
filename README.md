@@ -7,13 +7,12 @@
 [![Project: Binghamton University](https://img.shields.io/badge/Project-Binghamton%20University-005B33)]()
 [![Status: Academic Showcase](https://img.shields.io/badge/Status-Academic%20Showcase-lightgrey)]()
 
-> **Course:** CS 515 — Systems Programming  
+> **Course:** CS 551, Systems Programming  
 > **Institution:** Binghamton University (School of Computing)  
-> **Author:** Sumit Nautiyal  
 > **Instructor:** Dr. Jeremy Blackburn  
 > **Date:** May 2025
 
-**Hashassin** is a tool I architected to generate, hash, and crack passwords using rainbow tables. This project extends my previous cryptographic work by introducing a distributed architecture, allowing a central server to coordinate password cracking for multiple connected clients.
+**Hashassin** is a two-person course project: a Rust tool that generates, hashes, and cracks passwords using rainbow tables. This part of the project extends the earlier course projects with a client-server design, where a central server cracks passwords for multiple connected clients.
 
 ## Source Code Availability
 
@@ -26,7 +25,7 @@
 - **Password Generation:** Custom generator with configurable length and character sets.
 - **Multi-Algorithm Support:** MD5, SHA-256, SHA3-512, and Scrypt.
 - **Rainbow Tables:** Pre-computed chain generation to optimize lookup times.
-- **Distributed Architecture:** Async server capable of handling concurrent client connections.
+- **Client-Server Architecture:** Async server capable of handling concurrent client connections.
 - **Parallel Processing:** Multi-threaded execution for maximized CPU utilization.
 - **State Persistence:** Server-side caching to prevent redundant computations.
 
@@ -135,7 +134,7 @@ hashassin client crack --server 127.0.0.1:2025 --in-file hashes.bin --out-file c
 
 ## What the Server Can Do
 
-The server component I implemented features:
+The server component features:
 
 - **State Management:** Stores rainbow tables uploaded by clients.
 - **Concurrency:** Handles multiple client requests simultaneously using async I/O.
@@ -153,10 +152,10 @@ The server component I implemented features:
 
 ## Client Capabilities
 
-The client CLI I developed allows users to:
+The client CLI allows users to:
 
 - Upload rainbow tables to a remote server.
-- Dispatch password hash batches for distributed cracking.
+- Send password hash batches to the server for cracking.
 - Export results to local files or stdout.
 
 ### Client Commands
@@ -185,7 +184,7 @@ hashassin client crack --server 127.0.0.1:2025 --in-file hashes.bin --out-file c
 
 ## Custom Network Protocol
 
-I architected a custom binary protocol using a **Type-Length-Value (TLV)** design pattern to ensure efficient, fragmentation-resistant communication over TCP.
+The client and server use a custom length-prefixed binary protocol over TCP, so a message can be read in full even when it arrives in pieces.
 
 ### Protocol Design Patterns
 
@@ -198,22 +197,22 @@ I architected a custom binary protocol using a **Type-Length-Value (TLV)** desig
 The system supports distinct binary message types for:
 
 1.  **Upload:** Transmitting serialized rainbow tables with metadata.
-2.  **Crack:** Submitting hash batches for distributed processing.
+2.  **Crack:** Submitting hash batches to the server for cracking.
 3.  **Result:** Asynchronous streaming of cracked credentials back to the client.
 
 ## Engineering Challenges & Solutions
 
-During the development of this system, I solved several low-level systems challenges:
+During development, we worked through several low-level challenges:
 
 1. **Dead Code Elimination**: 
 
 - **Issue:** The `StoredRainbowTable` struct contained unused fields. 
-- **Solution:** I utilized Rust's compiler warnings (`dead_code` lint) to identify and remove redundant memory allocations, ensuring a leaner memory footprint for the server.
+- **Solution:** Rust's compiler warnings (`dead_code` lint) were used to identify and remove the unused fields, ensuring a leaner memory footprint for the server.
 
 2. **Protocol Robustness**: 
 
 - **Issue:** The client initially failed when processing truncated TCP packets. 
-- **Solution:** I implemented a buffered reading strategy in the client's ``decode`` method to handle fragmented streams, significantly improving network stability.
+- **Solution:** A buffered reading strategy was added to the client's ``decode`` method to handle fragmented streams, significantly improving network stability.
 
 3. **State Persistence**: 
 
@@ -258,11 +257,7 @@ Check [PERFORMANCE.md](./PERFORMANCE.md) for detailed benchmarks.
 
 ### **Tokio (Async Runtime)**
 **Role:** Network I/O Orchestration
-**Implementation:** I utilized Tokio’s event loop to manage thousands of concurrent TCP connections non-blocking. This ensures the server remains responsive to heartbeats and new connections even while heavy computation occurs on other threads.
-
-### **Rayon (Data Parallelism)**
-**Role:** CPU-Bound Hashing
-**Implementation:** To prevent the async runtime from stalling, I offloaded the heavy SHA/MD5 hashing tasks to a dedicated Rayon thread pool. This effectively utilizes all available CPU cores for "work-stealing" parallelism, scaling linearly with hardware capabilities.
+**Implementation:** The server uses Tokio’s event loop to manage thousands of concurrent TCP connections non-blocking. This ensures the server remains responsive to heartbeats and new connections even while heavy computation occurs on other threads.
 
 ### **Serde (Serialization)**
 **Role:** Configuration & Metadata
@@ -274,15 +269,14 @@ Check [PERFORMANCE.md](./PERFORMANCE.md) for detailed benchmarks.
 
 ### **Clap & Tracing**
 **Role:** UX & Observability
-**Implementation:** Implemented structured, level-based logging (Tracing) to visualize distributed system events and a type-safe CLI interface (Clap) for robust argument parsing.
+**Implementation:** Implemented structured, level-based logging (Tracing) to trace server and client events and a type-safe CLI interface (Clap) for robust argument parsing.
 
 ### Library Summary
-Here is the breakdown of the libraries I used and their official sources:
+Here is the breakdown of the libraries used and their official sources:
 
 | Library | Purpose | Source |
 | :--- | :--- | :--- |
 | **Tokio** | Async Runtime (Networking) | [crates.io/crates/tokio](https://crates.io/crates/tokio) |
-| **Rayon** | Parallel Processing (Threads) | [crates.io/crates/rayon](https://crates.io/crates/rayon) |
 | **Serde** | Serialization (JSON handling) | [crates.io/crates/serde](https://crates.io/crates/serde) |
 | **Clap** | Command Line Argument Parsing | [crates.io/crates/clap](https://crates.io/crates/clap) |
 | **Tracing** | Logging & Diagnostics | [crates.io/crates/tracing](https://crates.io/crates/tracing) |
